@@ -8,7 +8,7 @@
 #
 # Why not Alfred's GUI export: it puts everything in the workflow directory
 # except prefs.plist into the zip. Anything a run leaves behind ships. That is
-# how twelve microphone recordings, a log of local file paths, `tags`, and
+# how microphone recordings, a log of local file paths, `tags`, and
 # `info.plist.bak` reached published bundles across four repositories in
 # September 2026. "Look at the folder before exporting" is not a control.
 #
@@ -17,7 +17,7 @@
 #   listed but missing  -> we would ship an incomplete workflow
 #   present but unknown -> we would ship something nobody decided to ship
 #
-# One direction is not enough. finder-unclutter shipped 54 files with its
+# One direction is not enough. A sibling workflow shipped 54 files with its
 # icon.png deleted and no error, because a workflow without an icon installs
 # fine and nothing complained.
 #
@@ -27,55 +27,78 @@
 # the wrong rule.
 
 require "fileutils"
+require "json"
+require "set"
 require "tmpdir"
+require "zlib"
 
-# The installed workflow folder lives outside this repository: where Alfred
-# keeps its preferences is a local choice, and the folder name is a UUID Alfred
-# assigned on the machine the workflow was installed on. Neither belongs in a
-# published file, so there is no default here. Set ALFRED_WORKFLOW_DIR in a
-# shell profile or an ignored .envrc.
-workflow_dir = ENV["ALFRED_WORKFLOW_DIR"].to_s
-if workflow_dir.empty?
+# The installed workflow folder has to be supplied. It is deliberately not
+# defaulted here: the path would say which sync folder its author keeps Alfred's
+# preferences in and which installed copy of the workflow is theirs, and neither
+# belongs in a public repository. Set it in the shell, or in a gitignored .envrc.
+WF = ENV["ALFRED_WORKFLOW_DIR"].to_s
+if WF.empty?
   warn <<~USAGE
-    usage: ALFRED_WORKFLOW_DIR=<folder> ruby scripts/pack_workflow.rb [--write]
+    ALFRED_WORKFLOW_DIR is not set, and there is no default.
 
-    ALFRED_WORKFLOW_DIR is the folder Alfred installed this workflow into. It
-    sits under Alfred.alfredpreferences/workflows and is named user.workflow.
-    followed by a UUID; the right one holds an info.plist whose bundleid is
-    com.yohasebe.deepl-alfred-translate-rewrite-workflow.
+      export ALFRED_WORKFLOW_DIR=".../Alfred.alfredpreferences/workflows/user.workflow.<uid>"
+      ruby scripts/pack_workflow.rb [--write]
+
+    To find the folder: right-click the workflow in Alfred and choose
+    "Open in Finder".
   USAGE
-  exit 1
+  exit 2
 end
-
-# expand_path also drops a trailing slash, which the paths below assume.
-WF = File.expand_path(workflow_dir)
-abort "ALFRED_WORKFLOW_DIR is not a directory: #{WF}" unless File.directory?(WF)
+unless File.directory?(WF)
+  warn "ALFRED_WORKFLOW_DIR is not a directory: #{WF}"
+  exit 2
+end
 
 REPO = File.expand_path("..", __dir__)
 BUNDLE = File.join(REPO, "deepl-alfred-translate-rewrite.alfredworkflow")
 
 # --- the allowlist ----------------------------------------------------------
 
-RUBY_FILES = %w[
+# Everything this workflow ships that has a fixed name.
+NAMED = %w[
   alfred-deepl.rb alfred-deepl-usage.rb alfred-deepl-upload.rb
   alfred-deepl-download.rb alfred-deepl-check-uploaded.rb alfred-deepl-webui.rb
   deepl-api.rb deepl-key.rb config.rb
-].freeze
-
-# Screen-capture OCR calls the macOS text recognition through JXA.
-SCRIPT_FILES = %w[alfred-deepl-ocr.js].freeze
-
-OTHER_FILES = %w[
+  alfred-deepl-ocr.js
   info.plist webui.html icon.png icon-mini.png LICENSE README.md
 ].freeze
 
-NAMED = (RUBY_FILES + SCRIPT_FILES + OTHER_FILES).freeze
+# Where the repo tracks the workflow's files, or nil. This repository ships the
+# bundle only and does not track the workflow's files separately.
+SOURCE = nil
 
 # Alfred generates these names; they cannot be listed.
-GENERATED = [
-  /\A[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}\.png\z/,
-  %r{\AList Filter Images/[^/]+\.png\z}
-].freeze
+OBJECT_ICON = /\A([0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12})\.png\z/.freeze
+
+# The uids of the objects in the workflow, as plutil reads them. An icon named
+# after a uid that is not among them belongs to a node that no longer exists.
+# A List Filter item's image is written by Alfred as
+# `List Filter Images/<40 hex digits>.png` and named in info.plist as its
+# `imagefile`. Images no item names are left behind by edits and are common
+# (in one installed workflow, 4 of 77 were named), so only the named ones ship.
+LIST_FILTER_IMAGE = %r{\AList Filter Images/([^/]+)\.png\z}.freeze
+
+def list_filter_images(workflow_dir)
+  plist = File.join(workflow_dir, "info.plist")
+  return Set.new unless File.exist?(plist)
+
+  File.read(plist).scan(/([0-9A-Fa-f]{40})\.png/).flatten.map(&:downcase).to_set
+end
+
+def object_uids(workflow_dir)
+  plist = File.join(workflow_dir, "info.plist")
+  return Set.new unless File.exist?(plist)
+
+  json = IO.popen(["plutil", "-convert", "json", "-o", "-", plist], err: File::NULL, &:read)
+  JSON.parse(json).fetch("objects", []).map { |o| o["uid"].to_s.upcase }.to_set
+rescue JSON::ParserError
+  Set.new
+end
 
 # Deliberately never shipped. Named so that finding one is not a surprise.
 EXCLUDED = ["prefs.plist"].freeze
@@ -87,7 +110,13 @@ on_disk = Dir.glob("#{WF}/**/*", File::FNM_DOTMATCH)
           .map { |p| p.sub("#{WF}/", "") }
           .sort
 
-allowed  = on_disk.select { |f| NAMED.include?(f) || GENERATED.any? { |re| f =~ re } }
+uids = object_uids(WF)
+listed_images = list_filter_images(WF)
+allowed = on_disk.select do |f|
+  NAMED.include?(f) ||
+    (f =~ OBJECT_ICON && uids.include?(Regexp.last_match(1).upcase)) ||
+    (f =~ LIST_FILTER_IMAGE && listed_images.include?(Regexp.last_match(1).downcase))
+end
 excluded = on_disk.select { |f| EXCLUDED.include?(f) }
 unknown  = on_disk - allowed - excluded
 missing  = NAMED - on_disk
@@ -115,6 +144,60 @@ unless unknown.empty?
   problems = true
 end
 
+# The folder is what gets zipped, but source/ is what was reviewed. The two have
+# to hold the same files with the same bytes, and source/ has to be committed,
+# so that the bundle is the tracked source and nothing else.
+if SOURCE.nil?
+  puts "NO TRACKED SOURCE - the bundle is not compared with tracked files (SOURCE is nil)."
+  puts
+else
+  tracked = IO.popen(["git", "-C", REPO, "ls-files", "-z", "--", SOURCE], err: File::NULL, &:read)
+              .split("\0").map { |p| p.sub(%r{\A#{SOURCE}/}, "") }
+  git_ok = $?.success?
+  dirty = IO.popen(["git", "-C", REPO, "status", "--porcelain", "--", SOURCE], err: File::NULL, &:read)
+  git_ok &&= $?.success?
+
+  if !git_ok
+    puts "CANNOT READ source/ FROM GIT - the bundle cannot be compared with the tracked source."
+    puts
+    problems = true
+  else
+    unless dirty.empty?
+      puts "UNCOMMITTED CHANGES under source/ - commit them before building:"
+      dirty.each_line { |l| puts "  #{l.chomp}" }
+      puts
+      problems = true
+    end
+
+    untracked = allowed - tracked
+    unless untracked.empty?
+      puts "IN THE FOLDER BUT NOT TRACKED IN source/ (#{untracked.length}):"
+      untracked.each { |f| puts "  #{f}" }
+      puts
+      problems = true
+    end
+
+    unshipped = tracked - allowed
+    unless unshipped.empty?
+      puts "TRACKED IN source/ BUT NOT SHIPPED (#{unshipped.length}):"
+      unshipped.each { |f| puts "  #{f}" }
+      puts
+      problems = true
+    end
+
+    differing = (allowed & tracked).reject do |f|
+      source = File.join(REPO, SOURCE, f)
+      File.file?(source) && File.binread(source) == File.binread(File.join(WF, f))
+    end
+    unless differing.empty?
+      puts "DIFFERS FROM source/ (#{differing.length}) - copy one over the other, then commit:"
+      differing.each { |f| puts "  #{f}" }
+      puts
+      problems = true
+    end
+  end
+end
+
 # A last look inside, independent of the lists above.
 suspicious = allowed.select do |f|
   f =~ /\.(log|mp3|wav|m4a|webm|bak|orig|tmp)\z/i || f =~ %r{(\A|/)(tags|\.DS_Store|data\.json)\z}
@@ -124,15 +207,73 @@ unless suspicious.empty?
   problems = true
 end
 
+# An image can carry more than its pixels: a comment, the name of the program
+# and the machine that made it, a location, or anything at all appended after
+# the end. A PNG ships only when it is well formed and made of nothing but the
+# chunks that describe how to draw it.
+PNG_SIGNATURE = "\x89PNG\r\n\x1a\n".b.freeze
+PNG_CHUNKS = %w[IHDR PLTE IDAT IEND tRNS sRGB gAMA cHRM sBIT bKGD pHYs iCCP].freeze
+
+# Returns [reason it cannot ship, or nil; text held in compressed chunks].
+def read_png(path)
+  data = File.binread(path)
+  return ["not a PNG", ""] unless data.start_with?(PNG_SIGNATURE)
+
+  pos = PNG_SIGNATURE.bytesize
+  inside = +"".b
+  loop do
+    return ["truncated", ""] if pos + 12 > data.bytesize
+
+    length = data[pos, 4].unpack1("N")
+    type = data[pos + 4, 4]
+    return ["truncated", ""] if pos + 12 + length > data.bytesize
+
+    body = data[pos + 8, length]
+    return ["damaged #{type.inspect} chunk", ""] unless Zlib.crc32(type + body) == data[pos + 8 + length, 4].unpack1("N")
+    return ["carries a #{type.inspect} chunk", ""] unless PNG_CHUNKS.include?(type)
+
+    if type == "iCCP"
+      # A colour profile is compressed, and names itself in two-byte characters.
+      profile = Zlib::Inflate.inflate(body.split("\0".b, 2)[1].to_s[1..].to_s)
+      inside << profile << profile.delete("\0")
+    end
+    pos += 12 + length
+    break if type == "IEND"
+  end
+  return ["has data after the end of the image", ""] unless pos == data.bytesize
+
+  [nil, inside]
+rescue Zlib::Error
+  ["has an unreadable colour profile", ""]
+end
+
+# What the content checks below read: every byte of every file, and for an
+# image the text its compressed chunks hold as well.
+bodies = {}
+unfit = {}
+allowed.each do |f|
+  bodies[f] = File.binread(File.join(WF, f))
+  next unless f =~ /\.png\z/i
+
+  reason, inside = read_png(File.join(WF, f))
+  unfit[f] = reason if reason
+  bodies[f] += inside
+end
+unless unfit.empty?
+  puts "IMAGES THAT HOLD MORE THAN AN IMAGE (#{unfit.length}):"
+  unfit.each { |f, reason| puts "  #{f}: #{reason}" }
+  puts "  Save the image again without metadata. Only these chunks are accepted:"
+  puts "  #{PNG_CHUNKS.join(' ')}"
+  puts
+  problems = true
+end
+
 # Alfred's export excludes exactly one name, prefs.plist. That is a denylist of
 # length one: a second file holding a key would ship. An allowlist already
 # refuses anything unrecognised, but the files we *do* ship are worth reading -
 # a key pasted into a script would pass every check above.
 SECRETS = /sk-[A-Za-z0-9_-]{16,}|ghp_[A-Za-z0-9]{20,}|github_pat_|BEGIN (RSA |OPENSSH )?PRIVATE KEY|xox[baprs]-/.freeze
-leaking = allowed.select do |f|
-  next false if f =~ /\.(png|woff2|icns)\z/i   # binary, and not where a key hides
-  File.binread(File.join(WF, f)) =~ SECRETS
-end
+leaking = allowed.select { |f| bodies[f] =~ SECRETS }
 unless leaking.empty?
   puts "SECRET-SHAPED STRINGS in files we would ship (#{leaking.length}):"
   leaking.each { |f| puts "  #{f}" }
@@ -140,10 +281,7 @@ unless leaking.empty?
 end
 
 # And the local-environment traces that should not travel either.
-traces = allowed.select do |f|
-  next false if f =~ /\.(png|woff2|icns)\z/i
-  File.binread(File.join(WF, f)) =~ %r{/Users/[a-z]}i
-end
+traces = allowed.select { |f| bodies[f] =~ %r{/Users/[a-z]}i }
 unless traces.empty?
   puts "ABSOLUTE HOME PATHS in files we would ship (#{traces.length}): #{traces.inspect}"
   problems = true
@@ -154,7 +292,7 @@ if problems
   exit 1
 end
 
-puts "Allowlist agrees with the folder in both directions."
+puts SOURCE ? "Allowlist, folder and #{SOURCE}/ agree." : "Allowlist agrees with the folder in both directions."
 
 exit 0 unless ARGV.include?("--write")
 
