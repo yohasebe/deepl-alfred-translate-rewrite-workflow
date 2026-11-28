@@ -13,6 +13,7 @@
 # --- Repository root --------------------------------------------------------
 .gitattributes
 .gitignore
+CHANGELOG.md
 LICENSE
 README.md
 version.txt
@@ -31,4 +32,4 @@ docs/.nojekyll
 docs/index.html
 
 # --- Images README.md shows -------------------------------------------------
-images/*.png
+images/*.{png,svg}

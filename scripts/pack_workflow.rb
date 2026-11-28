@@ -7,19 +7,17 @@
 #   ruby scripts/pack_workflow.rb --write    # check, then write the bundle
 #
 # Why not Alfred's GUI export: it puts everything in the workflow directory
-# except prefs.plist into the zip. Anything a run leaves behind ships. That is
-# how microphone recordings, a log of local file paths, `tags`, and
-# `info.plist.bak` reached published bundles across four repositories in
-# September 2026. "Look at the folder before exporting" is not a control.
+# except prefs.plist into the zip, so anything a run leaves behind ships:
+# recordings, logs, editor backups. "Look at the folder before exporting" is
+# not a control.
 #
 # The check runs in BOTH directions, and either one failing stops the build:
 #
 #   listed but missing  -> we would ship an incomplete workflow
 #   present but unknown -> we would ship something nobody decided to ship
 #
-# One direction is not enough. A sibling workflow shipped 54 files with its
-# icon.png deleted and no error, because a workflow without an icon installs
-# fine and nothing complained.
+# One direction is not enough. A workflow without its icon.png installs fine,
+# so a missing file would ship without anyone noticing.
 #
 # Fixed content is listed by name. Only the places where Alfred generates the
 # names are matched by pattern: it writes `<object-uid>.png` beside the
@@ -79,8 +77,8 @@ OBJECT_ICON = /\A([0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0
 # after a uid that is not among them belongs to a node that no longer exists.
 # A List Filter item's image is written by Alfred as
 # `List Filter Images/<40 hex digits>.png` and named in info.plist as its
-# `imagefile`. Images no item names are left behind by edits and are common
-# (in one installed workflow, 4 of 77 were named), so only the named ones ship.
+# `imagefile`. Images no item names are left behind by edits, so only the named
+# ones ship.
 LIST_FILTER_IMAGE = %r{\AList Filter Images/([^/]+)\.png\z}.freeze
 
 def list_filter_images(workflow_dir)
@@ -120,6 +118,15 @@ end
 excluded = on_disk.select { |f| EXCLUDED.include?(f) }
 unknown  = on_disk - allowed - excluded
 missing  = NAMED - on_disk
+
+# Everything below reads a snapshot of the allowed files, not the folder, so a
+# file saved while the script runs cannot reach the bundle unchecked.
+SNAP = Dir.mktmpdir("pack-checked-")
+at_exit { FileUtils.rm_rf(SNAP) }
+allowed.each do |f|
+  FileUtils.mkdir_p(File.join(SNAP, File.dirname(f)))
+  FileUtils.cp(File.join(WF, f), File.join(SNAP, f), preserve: true)
+end
 
 puts "workflow folder: #{on_disk.length} files"
 puts "  to ship:  #{allowed.length}"
@@ -187,7 +194,7 @@ else
 
     differing = (allowed & tracked).reject do |f|
       source = File.join(REPO, SOURCE, f)
-      File.file?(source) && File.binread(source) == File.binread(File.join(WF, f))
+      File.file?(source) && File.binread(source) == File.binread(File.join(SNAP, f))
     end
     unless differing.empty?
       puts "DIFFERS FROM source/ (#{differing.length}) - copy one over the other, then commit:"
@@ -252,10 +259,10 @@ end
 bodies = {}
 unfit = {}
 allowed.each do |f|
-  bodies[f] = File.binread(File.join(WF, f))
+  bodies[f] = File.binread(File.join(SNAP, f))
   next unless f =~ /\.png\z/i
 
-  reason, inside = read_png(File.join(WF, f))
+  reason, inside = read_png(File.join(SNAP, f))
   unfit[f] = reason if reason
   bodies[f] += inside
 end
@@ -294,6 +301,24 @@ end
 
 puts SOURCE ? "Allowlist, folder and #{SOURCE}/ agree." : "Allowlist agrees with the folder in both directions."
 
+# Hotkeys are the user's to choose. The ones assigned in the installed copy are
+# its author's own, so the bundle ships every hotkey object with no keys.
+def plist_json(path)
+  json = IO.popen(["plutil", "-convert", "json", "-o", "-", path], err: File::NULL, &:read)
+  $?.success? ? JSON.parse(json) : abort("cannot read #{path} with plutil")
+end
+
+def assigned_hotkeys(plist)
+  plist_json(plist).fetch("objects", []).each_with_index.select do |o, _|
+    c = o["config"] || {}
+    o["type"] == "alfred.workflow.trigger.hotkey" &&
+      (c["hotkey"].to_i != 0 || c["hotmod"].to_i != 0 || !c["hotstring"].to_s.empty?)
+  end.map(&:last)
+end
+
+assigned = assigned_hotkeys(File.join(SNAP, "info.plist"))
+puts "hotkeys: #{assigned.length} assigned in the folder, shipped with no keys."
+
 exit 0 unless ARGV.include?("--write")
 
 # --- build ------------------------------------------------------------------
@@ -308,7 +333,19 @@ dirs = allowed.map { |f| File.dirname(f) }
               .flat_map { |d| d.split("/").each_with_object([]) { |part, acc| acc << (acc.empty? ? part : "#{acc.last}/#{part}") } }
               .uniq.sort.map { |d| "#{d}/" }
 
-Dir.chdir(WF) do
+# The bundle is zipped from a copy of the checked snapshot, in which info.plist
+# has its hotkeys cleared. Everything else is the snapshot's own bytes.
+stage = Dir.mktmpdir("pack-")
+at_exit { FileUtils.rm_rf(stage) }
+FileUtils.cp_r(File.join(SNAP, "."), stage, preserve: true)
+staged_plist = File.join(stage, "info.plist")
+assigned.each do |i|
+  [["hotkey", "-integer", "0"], ["hotmod", "-integer", "0"], ["hotstring", "-string", ""]].each do |key, type, value|
+    system("plutil", "-replace", "objects.#{i}.config.#{key}", type, value, staged_plist) or abort "plutil failed"
+  end
+end
+
+Dir.chdir(stage) do
   # -X drops extra attributes so the zip is reproducible between machines.
   args = ["zip", "-X", "-q", tmp] + dirs + allowed
   system(*args) or abort "zip failed"
@@ -327,10 +364,24 @@ end
 Dir.mktmpdir do |dir|
   system("unzip", "-q", "-o", tmp, "-d", dir, out: File::NULL) or abort "unzip failed"
   differing = allowed.reject do |f|
-    File.binread(File.join(WF, f)) == File.binread(File.join(dir, f))
+    next true if f == "info.plist"
+    File.binread(File.join(SNAP, f)) == File.binread(File.join(dir, f))
   end
   unless differing.empty?
-    puts "content differs from the folder: #{differing.inspect}"
+    puts "content differs from what was checked: #{differing.inspect}"
+    File.delete(tmp)
+    exit 1
+  end
+
+  # info.plist differs from the checked one by the cleared hotkeys and nothing
+  # else. Asked of plutil, which reads the file the way Alfred does.
+  shipped = plist_json(File.join(dir, "info.plist"))
+  expected = plist_json(File.join(SNAP, "info.plist"))
+  assigned.each { |i| expected["objects"][i]["config"].merge!("hotkey" => 0, "hotmod" => 0, "hotstring" => "") }
+  left = assigned_hotkeys(File.join(dir, "info.plist"))
+  unless shipped == expected && left.empty?
+    puts "info.plist in the zip is not the checked one with its hotkeys cleared" \
+         " (#{left.length} hotkeys still assigned)"
     File.delete(tmp)
     exit 1
   end

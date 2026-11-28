@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 232" width="760" height="232" role="img" aria-label="Translate selected text: select text in any app, press the hotkey, read the translation in Large Type">
+<style>svg{--bg:#fff;--page:#f6f7f9;--chrome:#eef0f3;--frame:#cdd2d9;--text:#1d2127;--mu:#6b7280;--fbg:#fff;--fst:#c7cdd5;--bar:#d8dce2;--focus:#2f6fe4;--seg:#eceef2;--segOn:#fff;--btn:#1f63d6;--btnT:#fff;--sel:#e7effd;--selS:#a7c0f0;--hl:#cfe0fb;--d1:#f26d5f;--d2:#f4bd4f;--d3:#5fc454;--alfSel:#5b2a86;--alfSelT:#fff}@media (prefers-color-scheme:dark){svg{--bg:#1d1f22;--page:#16181b;--chrome:#292c30;--frame:#3c4047;--text:#e4e7eb;--mu:#9aa2ad;--fbg:#1d1f22;--fst:#474d55;--bar:#3a3f46;--focus:#6f9cf2;--seg:#2a2d32;--segOn:#3a3e45;--btn:#3b7cf0;--btnT:#fff;--sel:#1e2b45;--selS:#3d5b95;--hl:#24406e;--alfSel:#6b3a99;--alfSelT:#fff}}.win{fill:var(--bg);stroke:var(--frame)}.page{fill:var(--page)}.chrome{fill:var(--chrome)}.rule{stroke:var(--frame)}.addr{fill:var(--bg)}.d1{fill:var(--d1)}.d2{fill:var(--d2)}.d3{fill:var(--d3)}text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;fill:var(--text)}.h1{font-size:18px;font-weight:700}.mu{font-size:11px;fill:var(--mu)}.ph{font-size:13px;fill:var(--mu)}.cap{font-size:10.5px;font-weight:600;letter-spacing:.06em;fill:var(--mu)}.capn{font-size:10.5px;fill:var(--mu)}.lab{font-size:11.5px;fill:var(--mu)}.bt{font-size:12.5px;font-weight:600;fill:var(--btnT)}.seg{font-size:12px;font-weight:600;fill:var(--mu)}.seg.on{fill:var(--text)}.field{fill:var(--fbg);stroke:var(--fst)}.field.focus{stroke:var(--focus);stroke-width:1.5}.bar{fill:var(--bar)}.segbg{fill:var(--seg)}.segon{fill:var(--segOn);stroke:var(--fst)}.btn{fill:var(--btn)}.card{fill:var(--bg);stroke:var(--frame)}.ghost{font-size:11px;fill:var(--mu)}.chev{fill:none;stroke:var(--mu);stroke-width:1.5}.alf{font-size:14px}.alt{font-size:11px}.tiny{font-size:9.5px;fill:var(--mu)}.alfsel{fill:var(--alfSel)}.alfselT{font-size:11px;fill:var(--alfSelT)}.alfselS{font-size:9.5px;fill:var(--alfSelT);opacity:.8}.row{fill:var(--bg);stroke:var(--fst)}.hl{fill:var(--hl)}.marq{fill:none;stroke:var(--focus);stroke-width:2;stroke-dasharray:6 4}.arrow{fill:none;stroke:var(--mu);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.key{fill:var(--bg);stroke:var(--fst)}.keyT{font-size:15px;fill:var(--text)}.lt{fill:#3b3d40;fill-opacity:.94}.ltbar{fill:#d9dce0}.doc{fill:var(--bg);stroke:var(--fst)}.fold{fill:var(--bar)}</style>
+<rect class="win" x="20.5" y="30.5" width="214" height="150" rx="10"/>
+<text class="lab" x="127.0" y="202" text-anchor="middle">1. Select text</text>
+<text class="lab" x="127.0" y="218" text-anchor="middle">in any app</text>
+<rect class="win" x="264.5" y="30.5" width="160" height="150" rx="10"/>
+<text class="lab" x="344.0" y="202" text-anchor="middle">2. Press your</text>
+<text class="lab" x="344.0" y="218" text-anchor="middle">translate hotkey</text>
+<rect class="win" x="454.5" y="30.5" width="286" height="150" rx="10"/>
+<text class="lab" x="597.0" y="202" text-anchor="middle">3. Read the translation</text>
+<text class="lab" x="597.0" y="218" text-anchor="middle">in Large Type</text>
+<path class="arrow" d="M236 105h18m-6 -5l6 5l-6 5"/>
+<path class="arrow" d="M426 105h18m-6 -5l6 5l-6 5"/>
+<rect class="bar" x="40" y="56" width="150" height="8" rx="4.0"/>
+<rect class="hl" x="36" y="67" width="178" height="16" rx="2"/>
+<rect class="bar" x="40" y="72" width="170" height="8" rx="4.0"/>
+<rect class="hl" x="36" y="83" width="128" height="16" rx="2"/>
+<rect class="bar" x="40" y="88" width="120" height="8" rx="4.0"/>
+<rect class="bar" x="40" y="104" width="0" height="8" rx="4.0"/>
+<rect class="bar" x="40" y="120" width="160" height="8" rx="4.0"/>
+<rect class="bar" x="40" y="136" width="90" height="8" rx="4.0"/>
+<rect class="key" x="286.5" y="88.5" width="34" height="34" rx="6"/>
+<rect class="bar" x="296" y="101" width="14" height="8" rx="4.0"/>
+<rect class="key" x="326.5" y="88.5" width="34" height="34" rx="6"/>
+<rect class="bar" x="336" y="101" width="14" height="8" rx="4.0"/>
+<rect class="key" x="366.5" y="88.5" width="34" height="34" rx="6"/>
+<rect class="bar" x="376" y="101" width="14" height="8" rx="4.0"/>
+<text class="tiny" x="344.0" y="146" text-anchor="middle">(any hotkey you set)</text>
+<rect class="bar" x="474" y="52" width="190" height="8" rx="4.0"/>
+<rect class="bar" x="474" y="68" width="140" height="8" rx="4.0"/>
+<rect class="lt" x="468" y="92" width="258" height="70" rx="10"/>
+<rect class="ltbar" x="480" y="105" width="215" height="8" rx="4"/>
+<rect class="ltbar" x="480" y="121" width="187" height="8" rx="4"/>
+<rect class="ltbar" x="480" y="137" width="129" height="8" rx="4"/>
+</svg>
