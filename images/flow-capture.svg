@@ -22,7 +22,7 @@
 <rect class="bar" x="286" y="90" width="100" height="8" rx="4.0"/>
 <rect class="bar" x="286" y="106" width="140" height="8" rx="4.0"/>
 <rect class="bar" x="286" y="122" width="80" height="8" rx="4.0"/>
-<rect class="marq" x="278" y="64" width="168" height="58"/>
+<rect class="marq" x="278" y="68" width="168" height="52"/>
 <rect class="lt" x="508" y="76" width="218" height="70" rx="10"/>
 <rect class="ltbar" x="520" y="89" width="175" height="8" rx="4"/>
 <rect class="ltbar" x="520" y="105" width="146" height="8" rx="4"/>

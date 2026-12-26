@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.2.3
+
+- Fixed: Japanese results could fail to appear in Large Type, or show other text copied in the meantime
+- Fixed: a document upload was reported as successful even when DeepL returned no usable document key
+- `check-for-update` accepts `github_repo` only in the form `https://github.com/OWNER/REPO` or `github.com/OWNER/REPO`
+
 ## 2.2.2
 
 - Fixed: the handling of input text. Update to this version

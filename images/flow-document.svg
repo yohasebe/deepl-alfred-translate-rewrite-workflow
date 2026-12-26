@@ -1,20 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 242" width="760" height="242" role="img" aria-label="Document translation: send a file to DeepL Upload File, choose the direction, later download the translation with deepl-download">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 258" width="760" height="258" role="img" aria-label="Document translation: send a file to DeepL Upload File, choose the direction and confirm the context, later download the translation with deepl-download">
 <style>svg{--bg:#fff;--page:#f6f7f9;--chrome:#eef0f3;--frame:#cdd2d9;--text:#1d2127;--mu:#6b7280;--fbg:#fff;--fst:#c7cdd5;--bar:#d8dce2;--focus:#2f6fe4;--seg:#eceef2;--segOn:#fff;--btn:#1f63d6;--btnT:#fff;--sel:#e7effd;--selS:#a7c0f0;--hl:#cfe0fb;--d1:#f26d5f;--d2:#f4bd4f;--d3:#5fc454;--alfSel:#5b2a86;--alfSelT:#fff}@media (prefers-color-scheme:dark){svg{--bg:#1d1f22;--page:#16181b;--chrome:#292c30;--frame:#3c4047;--text:#e4e7eb;--mu:#9aa2ad;--fbg:#1d1f22;--fst:#474d55;--bar:#3a3f46;--focus:#6f9cf2;--seg:#2a2d32;--segOn:#3a3e45;--btn:#3b7cf0;--btnT:#fff;--sel:#1e2b45;--selS:#3d5b95;--hl:#24406e;--alfSel:#6b3a99;--alfSelT:#fff}}.win{fill:var(--bg);stroke:var(--frame)}.page{fill:var(--page)}.chrome{fill:var(--chrome)}.rule{stroke:var(--frame)}.addr{fill:var(--bg)}.d1{fill:var(--d1)}.d2{fill:var(--d2)}.d3{fill:var(--d3)}text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;fill:var(--text)}.h1{font-size:18px;font-weight:700}.mu{font-size:11px;fill:var(--mu)}.ph{font-size:13px;fill:var(--mu)}.cap{font-size:10.5px;font-weight:600;letter-spacing:.06em;fill:var(--mu)}.capn{font-size:10.5px;fill:var(--mu)}.lab{font-size:11.5px;fill:var(--mu)}.bt{font-size:12.5px;font-weight:600;fill:var(--btnT)}.seg{font-size:12px;font-weight:600;fill:var(--mu)}.seg.on{fill:var(--text)}.field{fill:var(--fbg);stroke:var(--fst)}.field.focus{stroke:var(--focus);stroke-width:1.5}.bar{fill:var(--bar)}.segbg{fill:var(--seg)}.segon{fill:var(--segOn);stroke:var(--fst)}.btn{fill:var(--btn)}.card{fill:var(--bg);stroke:var(--frame)}.ghost{font-size:11px;fill:var(--mu)}.chev{fill:none;stroke:var(--mu);stroke-width:1.5}.alf{font-size:14px}.alt{font-size:11px}.tiny{font-size:9.5px;fill:var(--mu)}.alfsel{fill:var(--alfSel)}.alfselT{font-size:11px;fill:var(--alfSelT)}.alfselS{font-size:9.5px;fill:var(--alfSelT);opacity:.8}.row{fill:var(--bg);stroke:var(--fst)}.hl{fill:var(--hl)}.marq{fill:none;stroke:var(--focus);stroke-width:2;stroke-dasharray:6 4}.arrow{fill:none;stroke:var(--mu);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.key{fill:var(--bg);stroke:var(--fst)}.keyT{font-size:15px;fill:var(--text)}.lt{fill:#3b3d40;fill-opacity:.94}.ltbar{fill:#d9dce0}.doc{fill:var(--bg);stroke:var(--fst)}.fold{fill:var(--bar)}</style>
-<rect class="win" x="20.5" y="30.5" width="170" height="160" rx="10"/>
-<text class="lab" x="105.0" y="212" text-anchor="middle">1. Send a file to</text>
-<text class="lab" x="105.0" y="228" text-anchor="middle">DeepL Upload File</text>
-<rect class="win" x="216.5" y="30.5" width="160" height="160" rx="10"/>
-<text class="lab" x="296.0" y="212" text-anchor="middle">2. Choose the</text>
-<text class="lab" x="296.0" y="228" text-anchor="middle">direction</text>
-<rect class="win" x="402.5" y="30.5" width="170" height="160" rx="10"/>
-<text class="lab" x="487.0" y="212" text-anchor="middle">3. Later, type</text>
-<text class="lab" x="487.0" y="228" text-anchor="middle">deepl-download</text>
-<rect class="win" x="598.5" y="30.5" width="150" height="160" rx="10"/>
-<text class="lab" x="673.0" y="212" text-anchor="middle">4. The translation is</text>
-<text class="lab" x="673.0" y="228" text-anchor="middle">saved beside the original</text>
-<path class="arrow" d="M192 110h18m-6 -5l6 5l-6 5"/>
-<path class="arrow" d="M378 110h18m-6 -5l6 5l-6 5"/>
-<path class="arrow" d="M574 110h18m-6 -5l6 5l-6 5"/>
+<rect class="win" x="20.5" y="30.5" width="170" height="176" rx="10"/>
+<text class="lab" x="105.0" y="228" text-anchor="middle">1. Send a file to</text>
+<text class="lab" x="105.0" y="244" text-anchor="middle">DeepL Upload File</text>
+<rect class="win" x="216.5" y="30.5" width="160" height="176" rx="10"/>
+<text class="lab" x="296.0" y="228" text-anchor="middle">2. Choose the direction, then</text>
+<text class="lab" x="296.0" y="244" text-anchor="middle">press ↩ (context is optional)</text>
+<rect class="win" x="402.5" y="30.5" width="170" height="176" rx="10"/>
+<text class="lab" x="487.0" y="228" text-anchor="middle">3. Later, type deepl-download</text>
+<text class="lab" x="487.0" y="244" text-anchor="middle">and select the file</text>
+<rect class="win" x="598.5" y="30.5" width="150" height="176" rx="10"/>
+<text class="lab" x="673.0" y="228" text-anchor="middle">4. The translation is</text>
+<text class="lab" x="673.0" y="244" text-anchor="middle">saved beside the original</text>
+<path class="arrow" d="M192 118h18m-6 -5l6 5l-6 5"/>
+<path class="arrow" d="M378 118h18m-6 -5l6 5l-6 5"/>
+<path class="arrow" d="M574 118h18m-6 -5l6 5l-6 5"/>
 <rect class="field" x="32.5" y="54.5" width="146" height="34" rx="7"/>
 <path class="doc" d="M40.5 57.5h14l8 8v20h-22z"/>
 <path class="fold" d="M54.5 57.5v8h8z"/>
@@ -33,6 +33,8 @@
 <rect class="bar" x="270" y="137" width="22" height="8" rx="4.0"/>
 <text class="alt" x="298" y="145">to</text>
 <rect class="bar" x="314" y="137" width="22" height="8" rx="4.0"/>
+<rect class="field" x="228.5" y="166.5" width="136" height="26" rx="7"/>
+<text class="tiny" x="236" y="183">Input context description</text>
 <rect class="field" x="414.5" y="54.5" width="146" height="34" rx="7"/>
 <text class="alf" x="424" y="76">deepl-download</text>
 <rect class="alfsel" x="414.5" y="94.5" width="146" height="30" rx="6"/>
