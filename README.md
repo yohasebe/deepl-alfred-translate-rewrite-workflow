@@ -217,7 +217,7 @@ security add-generic-password -s deepl-api-key -a deepl -w
 | "Authentication key is required" | Enter the API key in **Configure Workflow**. A key is accepted as it appears in your DeepL account (free keys end in `:fx`), or as an `op://` or `keychain:` reference |
 | "both primary_lang and secondary_lang keys must be set" | Enter both languages as DeepL language codes (see [Getting Started](#getting-started)) |
 | "The 1Password CLI (op) was not found" | Install the 1Password CLI on this Mac (see [above](#keeping-the-api-key-out-of-alfreds-preferences)) |
-| "The 1Password CLI is not signed in" | In the 1Password app, turn on **Settings › Developer › Integrate with 1Password CLI** |
+| "The 1Password CLI is not signed in" | In the 1Password app, turn on **Settings › Developer › Integrate with 1Password CLI**. If it is already on and `op` works in Terminal, turn on Alfred under **System Settings › Privacy & Security › Full Disk Access** and restart Alfred. This lets Alfred and all its workflows read your files |
 | Screen capture translates nothing | Allow Alfred under **System Settings › Privacy & Security › Screen & System Audio Recording** |
 | The input form does nothing when you click the button | Allow the browser to open Alfred when it asks |
 

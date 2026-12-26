@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.2.2
+
+- Fixed: the handling of input text. Update to this version
+
 ## 2.2.1
 
 - Primary and secondary languages accept any DeepL language code, including three-letter codes and regional variants such as `ZH-HANS` or `ES-419`
